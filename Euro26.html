@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Europa 2026 - Itinerario</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --bg-main: #121214; --bg-card: #1a1a1e; --bg-input: #26262b;
+            --accent: #ffb800; --text-main: #f5f5f7; --text-muted: #9898a0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 80px; }
+        header { background-color: var(--bg-card); padding: 20px; border-bottom: 1px solid #333; text-align: center; }
+        header h1 { font-size: 20px; color: var(--text-main); }
+        header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        
+        .city-selector { display: flex; padding: 12px; gap: 8px; overflow-x: auto; position: sticky; top: 0; background: var(--bg-main); z-index: 1000; }
+        .city-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid #333; padding: 10px 16px; border-radius: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .city-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+        
+        .view-content, .city-section { display: none; padding: 16px; }
+        .active { display: block; }
+        
+        .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+        .sub-tab-btn { flex: 1; background: var(--bg-input); color: var(--text-muted); border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .sub-tab-btn.active { background: #3a3a40; color: #fff; }
+        
+        .card { background: var(--bg-card); border: 1px solid #333; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+        
+        .log-item { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .log-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .log-item h4 { font-size: 14px; margin-bottom: 4px; color: var(--text-main); }
+        .log-item p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        
+        .badge { background: var(--bg-input); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 5px; }
+        
+        .map-box { width: 100%; height: 450px; border-radius: 12px; z-index: 1; margin-top: 10px; border: 1px solid #333;}
+        .pin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 6px rgba(0,0,0,0.8); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EUROPA 2026</h1>
+        <p>Itinerario Offline Completo + Mapas</p>
+    </header>
+
+    <div class="city-selector">
+        <button class="city-btn active" onclick="switchCity('cph', this)">🇩🇰 Copenhague</button>
+        <button class="city-btn" onclick="switchCity('bud', this)">🇭🇺 Budapest</button>
+        <button class="city-btn" onclick="switchCity('vie', this)">🇦🇹 Viena</button>
+        <button class="city-btn" onclick="switchCity('mad', this)">🇪🇸 Madrid</button>
+    </div>
+
+    <div id="cph" class="view-content active">
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="switchTab('cph-log', 'cph', this)">Logística</button>
+            <button class="sub-tab-btn" onclick="switchTab('cph-rec', 'cph', this)">Recorridos</button>
+            <button class="sub-tab-btn" onclick="switchTab('cph-map', 'cph', this); loadMap('map-cph')">📍 Mapa</button>
+        </div>
+
+        <div id="cph-log" class="city-section active">
+            <div class="card">
+                <div class="card-title">🏨 Alojamiento Base</div>
+                <div class="log-item">
+                    <h4>Cabinn Scandinavia</h4>
+                    <p>Vodroffsvej 55, Frederiksberg. A 350 metros llanos de la estación de Metro Forum.</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">📲 Apps Críticas</div>
+                <div class="log-item">
+                    <h4>DOT Tickets</h4><p>App oficial para comprar y llevar los pases de transporte (City Pass).</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">🎫 Hoja de Ruta Obligatoria</div>
+                <div class="log-item"><h4><span class="badge">16 JUN</span> Llegada - Ruta Aeropuerto</h4><p>Metro M2 (Línea Amarilla) directo desde el aeropuerto hasta la estación <strong>Forum</strong>. (36 DKK).</p></div>
+                <div class="log-item"><h4><span class="badge">17 JUN</span> Activar Pase de 5 Días</h4><p>A las 12:00 hs: Comprar en la app DOT el City Pass Small de 5 días (45,50 EUR).</p></div>
+                <div class="log-item"><h4><span class="badge">23 JUN</span> Activar Pase de 1 Día</h4><p>A las 12:00 hs: Activar City Pass Small de 1 día (13,50 EUR) para cubrir el final y regreso al aeropuerto.</p></div>
+            </div>
+        </div>
+
+        <div id="cph-rec" class="city-section">
+            <div class="card">
+                <div class="card-title">🛒 Supermercados Cercanos</div>
+                <div class="log-item"><h4>Netto (El más económico)</h4><p>A 250m al Oeste del hotel. Ideal para stock de agua y snacks.</p></div>
+                <div class="log-item"><h4>Lidl (Camino al Metro)</h4><p>A 350m al Norte. Al lado de la estación Forum.</p></div>
+                <div class="log-item"><h4>Meny</h4><p>A 500m al Sur. Grande y con comida lista.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-title">🗺️ Paseos y Escapadas</div>
+                <div class="log-item"><h4>⛵ Ferries Amarillos</h4><p>Líneas 991/992. Paseo por el río 100% GRATIS con tu pase DOT.</p></div>
+                <div class="log-item"><h4>🎟️ Jardines Tivoli</h4><p>Centro urbano, caminata plana y Food Hall.</p></div>
+                <div class="log-item"><h4>🛍️ Mercado Torvehallerne</h4><p>A 1.5 km al Este. Barras al paso de comida danesa.</p></div>
+                <div class="log-item"><h4>🦌 Bosque Dyrehaven</h4><p>Norte (14 km). Tren S-tog. Alquilar E-Bike en modo Turbo para ver ciervos.</p></div>
+                <div class="log-item"><h4>🏰 Castillo Hillerød</h4><p>Norte (38 km). Tren S-tog + colectivo a la puerta.</p></div>
+                <div class="log-item"><h4>🇸🇪 Escapada a Malmö</h4><p>Este (40 km). Tren de 35 min. Obligatorio llevar pasaporte.</p></div>
+            </div>
+        </div>
+
+        <div id="cph-map" class="city-section">
+            <div class="card">
+                <div class="card-title">📍 Mapa Interactivo Copenhague</div>
+                <p style="font-size: 12px; color: #aaa;">🔵 Hotel | 🟠 Súper | 🟢 Transporte | 🟤 Paseos</p>
+                <div id="map-cph" class="map-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bud" class="view-content">
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="switchTab('bud-log', 'bud', this)">Logística</button>
+            <button class="sub-tab-btn" onclick="switchTab('bud-rec', 'bud', this)">Recorridos</button>
+            <button class="sub-tab-btn" onclick="switchTab('bud-map', 'bud', this); loadMap('map-bud')">📍 Mapa</button>
+        </div>
+
+        <div id="bud-log" class="city-section active">
+            <div class="card">
+                <div class="card-title">🏨 Alojamiento Base</div>
+                <div class="log-item"><h4>Little Americas New York Central</h4><p>Király utca 1/b. Pleno centro, al lado de Deák Ferenc tér.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-title">🎫 Operativa de Llegada y Salida</div>
+                <div class="log-item"><h4><span class="badge">24 JUN</span> Bus Express 100E</h4><p>Aeropuerto a Deák Ferenc tér. (2.200 HUF). Caminar 150m al hotel.</p></div>
+                <div class="log-item"><h4><span class="badge">26 JUN</span> Ruta de Salida a Viena</h4><p>Check-out 10hs. Metro M3 (1 parada) + M4 (5 paradas) hasta estación Kelenföld.</p></div>
+                <div class="log-item"><h4><span class="badge">26 JUN</span> Espera y Tren</h4><p>Almorzar en Shopping Etele Plaza. Tren EC 146 confirmado a Viena sale 14:55 hs.</p></div>
+            </div>
+        </div>
+
+        <div id="bud-rec" class="city-section">
+            <div class="card">
+                <div class="card-title">🛒 Supermercados</div>
+                <div class="log-item"><h4>Prima</h4><p>A solo 90m hacia el Sur. En la misma esquina.</p></div>
+                <div class="log-item"><h4>SPAR</h4><p>A 180m hacia el Sudoeste. Abre hasta tarde.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-title">🗺️ Paseo Express Confirmado</div>
+                <div class="log-item"><h4>Ruta Plana</h4><p>Mercado Central (almuerzo) -> Váci utca -> Cruzar el Puente de las Cadenas al atardecer.</p></div>
+            </div>
+        </div>
+
+        <div id="bud-map" class="city-section">
+            <div class="card">
+                <div class="card-title">📍 Mapa Interactivo Budapest</div>
+                <div id="map-bud" class="map-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="vie" class="view-content">
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="switchTab('vie-log', 'vie', this)">Logística</button>
+            <button class="sub-tab-btn" onclick="switchTab('vie-rec', 'vie', this)">Recorridos</button>
+            <button class="sub-tab-btn" onclick="switchTab('vie-map', 'vie', this); loadMap('map-vie')">📍 Mapa</button>
+        </div>
+
+        <div id="vie-log" class="city-section active">
+            <div class="card">
+                <div class="card-title">🏨 Alojamiento Base</div>
+                <div class="log-item"><h4>SMARTMENTS Wien Hauptbahnhof</h4><p>Gertrude-Fröhlich-Sandner-Straße 15. A solo 150 metros de la Estación Central.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-title">🎫 Conexiones de Viaje</div>
+                <div class="log-item"><h4><span class="badge">26 JUN</span> Llegada</h4><p>Tren EC 146 llega a Hauptbahnhof 17:20 hs. Caminar 150m directo al hotel sin subtes.</p></div>
+                <div class="log-item"><h4><span class="badge">05 JUL</span> Salida</h4><p>Tren S-Bahn S7 desde Hauptbahnhof directo al aeropuerto (15-20 min).</p></div>
+            </div>
+        </div>
+
+        <div id="vie-rec" class="city-section">
+            <div class="card">
+                <div class="card-title">🛒 Supermercados Críticos</div>
+                <div class="log-item"><h4>Interspar Pronto</h4><p>A 150m dentro de la estación. ¡Clave porque abre los Domingos!</p></div>
+                <div class="log-item"><h4>Hofer</h4><p>A 300m al Sur. Precios bajos para compras grandes.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-title">🗺️ Organización por Días</div>
+                <div class="log-item"><h4>🇸🇰 Día 1: Bratislava</h4><p>Tren regional ÖBB (1h). Casco antiguo plano frente al río.</p></div>
+                <div class="log-item"><h4>🇨🇿 Día 2: Brno</h4><p>Tren RegioJet (1h 30m). Centro peatonal checo.</p></div>
+                <div class="log-item"><h4>🎸 Día 3: Donauinselfest</h4><p>Festival en la Isla del Danubio (Subte U1 directo).</p></div>
+                <div class="log-item"><h4>🖼️ Día 4: Palacio Belvedere</h4><p>A solo 1 km del hotel. Jardines barrocos llanos.</p></div>
+                <div class="log-item"><h4>🏛️ Día 5: Hofburg + Centro</h4><p>Subte U1 a Stephansplatz. Recorrido a pie plano.</p></div>
+                <div class="log-item"><h4>🌳 Día 6: Palacio Schönbrunn</h4><p>Subte U4. Día exclusivo para pasear por sus jardines.</p></div>
+            </div>
+        </div>
+
+        <div id="vie-map" class="city-section">
+            <div class="card">
+                <div class="card-title">📍 Mapa Interactivo Viena</div>
+                <div id="map-vie" class="map-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mad" class="view-content">
+        <div class="card">
+            <div class="card-title">🇪🇸 Tramo Final Libre (Del 5 al 17)</div>
+            <div class="log-item"><h4>Logística</h4><p>Pase a Zaragoza y días en Madrid a tu propio aire.</p></div>
+        </div>
+        <div class="card">
+            <div class="card-title">🎵 Evento Confirmado</div>
+            <div class="log-item"><h4><span class="badge">13 JUL</span> Babasónicos + El Zar</h4><p>Noches del Botánico. Jardín Botánico Alfonso XIII.</p></div>
+        </div>
+    </div>
+
+    <script>
+        function switchCity(id, btn) {
+            document.querySelectorAll('.view-content').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.city-btn').forEach(e => e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function switchTab(id, city, btn) {
+            document.querySelectorAll(`#${city} .city-section`).forEach(e => e.classList.remove('active'));
+            document.querySelectorAll(`#${city} .sub-tab-btn`).forEach(e => e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Base de Datos GPS Exacta (Coordenadas Reales Corregidas)
+        const mapData = {
+            'map-cph': {
+                center: [55.6815, 12.5533], zoom: 15,
+                pins: [
+                    { pos: [55.68149, 12.55331], color: '#3b82f6', text: 'Hotel Cabinn Scandinavia' }, // Azul
+                    { pos: [55.68122, 12.55388], color: '#22c55e', text: 'Metro Forum (Línea M2)' }, // Verde
+                    { pos: [55.68160, 12.55010], color: '#f97316', text: 'Netto (Rosenørns Allé)' }, // Naranja
+                    { pos: [55.68285, 12.55355], color: '#f97316', text: 'Lidl' }, // Naranja
+                    { pos: [55.67750, 12.55520], color: '#f97316', text: 'Meny' }, // Naranja
+                    { pos: [55.67360, 12.56810], color: '#8b5cf6', text: 'Jardines Tivoli' }, // Violeta/Marrón
+                    { pos: [55.68380, 12.56950], color: '#8b5cf6', text: 'Torvehallerne' }
+                ]
+            },
+            'map-bud': {
+                center: [47.496, 19.055], zoom: 15,
+                pins: [
+                    { pos: [47.4975, 19.0558], color: '#3b82f6', text: 'Apt. Little Americas' },
+                    { pos: [47.4965, 19.0550], color: '#f97316', text: 'Prima Súper' },
+                    { pos: [47.4950, 19.0530], color: '#f97316', text: 'SPAR' },
+                    { pos: [47.4980, 19.0550], color: '#22c55e', text: 'Metro Deák Ferenc tér' },
+                    { pos: [47.4871, 19.0585], color: '#8b5cf6', text: 'Mercado Central' },
+                    { pos: [47.4989, 19.0435], color: '#8b5cf6', text: 'Puente de las Cadenas' }
+                ]
+            },
+            'map-vie': {
+                center: [48.185, 16.376], zoom: 15,
+                pins: [
+                    { pos: [48.1831, 16.3780], color: '#3b82f6', text: 'SMARTMENTS Hauptbahnhof' },
+                    { pos: [48.1852, 16.3775], color: '#f97316', text: 'Interspar Pronto (Abre Domingos)' },
+                    { pos: [48.1810, 16.3785], color: '#f97316', text: 'Hofer Súper' },
+                    { pos: [48.1850, 16.3730], color: '#22c55e', text: 'Estación Central (Wien Hbf)' },
+                    { pos: [48.1915, 16.3805], color: '#8b5cf6', text: 'Palacio Belvedere' }
+                ]
+            }
+        };
+
+        const mapsLoaded = {};
+
+        function loadMap(mapId) {
+            if (mapsLoaded[mapId]) return; 
+            
+            setTimeout(() => {
+                const data = mapData[mapId];
+                const m = L.map(mapId).setView(data.center, data.zoom);
+                
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(m);
+
+                data.pins.forEach(p => {
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div class="pin" style="background:${p.color}"></div>`,
+                        iconSize: [16, 16], iconAnchor: [8, 8]
+                    });
+                    L.marker(p.pos, {icon: icon}).bindPopup(`<b>${p.text}</b>`).addTo(m);
+                });
+
+                mapsLoaded[mapId] = true;
+            }, 200); 
+        }
+    </script>
+</body>
+</html>
