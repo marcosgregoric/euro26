@@ -8,45 +8,53 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         :root {
-            --bg-main: #121214; --bg-card: #1a1a1e; --bg-input: #26262b;
-            --accent: #ffb800; --text-main: #f5f5f7; --text-muted: #9898a0;
+            /* NUEVA PALETA CLARA MODERNA */
+            --bg-main: #f4f5f7; 
+            --bg-card: #ffffff; 
+            --bg-input: #eef0f4;
+            --accent: #0066cc; /* Azul moderno para resaltar */
+            --text-main: #1d1d1f; 
+            --text-muted: #6e6e73;
+            --border-color: #e5e5ea;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 80px; }
-        header { background-color: var(--bg-card); padding: 20px; border-bottom: 1px solid #333; text-align: center; }
-        header h1 { font-size: 20px; color: var(--text-main); }
-        header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
         
-        .city-selector { display: flex; padding: 12px; gap: 8px; overflow-x: auto; position: sticky; top: 0; background: var(--bg-main); z-index: 1000; }
-        .city-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid #333; padding: 10px 16px; border-radius: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-        .city-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+        header { background-color: var(--bg-card); padding: 20px; border-bottom: 1px solid var(--border-color); text-align: center; }
+        header h1 { font-size: 20px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+        header p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        
+        .city-selector { display: flex; padding: 12px; gap: 8px; overflow-x: auto; position: sticky; top: 0; background: rgba(244, 245, 247, 0.9); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid var(--border-color); }
+        .city-selector::-webkit-scrollbar { display: none; }
+        .city-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid #d1d1d6; padding: 10px 16px; border-radius: 20px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; }
+        .city-btn.active { background: var(--text-main); color: #fff; border-color: var(--text-main); }
         
         .view-content, .city-section { display: none; padding: 16px; }
         .active { display: block; }
         
         .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-        .sub-tab-btn { flex: 1; background: var(--bg-input); color: var(--text-muted); border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .sub-tab-btn.active { background: #3a3a40; color: #fff; }
+        .sub-tab-btn { flex: 1; background: var(--bg-card); color: var(--text-muted); border: 1px solid #d1d1d6; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .sub-tab-btn.active { background: var(--bg-input); color: var(--text-main); border-color: #c7c7cc; }
         
-        .card { background: var(--bg-card); border: 1px solid #333; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-        .card-title { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+        .card { background: var(--bg-card); border: none; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        .card-title { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid #f2f2f7; padding-bottom: 10px; }
         
-        .log-item { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .log-item { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #f2f2f7; }
         .log-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-        .log-item h4 { font-size: 14px; margin-bottom: 4px; color: var(--text-main); }
-        .log-item p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        .log-item h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
+        .log-item p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
         
-        .badge { background: var(--bg-input); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 5px; }
+        .badge { background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 6px; }
         
-        .map-box { width: 100%; height: 450px; border-radius: 12px; z-index: 1; margin-top: 10px; border: 1px solid #333;}
-        .pin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 6px rgba(0,0,0,0.8); }
+        .map-box { width: 100%; height: 450px; border-radius: 12px; z-index: 1; margin-top: 10px; border: 1px solid var(--border-color); overflow: hidden; }
+        .pin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
     </style>
 </head>
 <body>
 
     <header>
         <h1>EUROPA 2026</h1>
-        <p>Itinerario Offline Completo + Mapas</p>
+        <p>Itinerario Interactivo • Diseño Claro</p>
     </header>
 
     <div class="city-selector">
@@ -79,9 +87,9 @@
             </div>
             <div class="card">
                 <div class="card-title">🎫 Hoja de Ruta Obligatoria</div>
-                <div class="log-item"><h4><span class="badge">16 JUN</span> Llegada - Ruta Aeropuerto</h4><p>Metro M2 (Línea Amarilla) directo desde el aeropuerto hasta la estación <strong>Forum</strong>. (36 DKK).</p></div>
-                <div class="log-item"><h4><span class="badge">17 JUN</span> Activar Pase de 5 Días</h4><p>A las 12:00 hs: Comprar en la app DOT el City Pass Small de 5 días (45,50 EUR).</p></div>
-                <div class="log-item"><h4><span class="badge">23 JUN</span> Activar Pase de 1 Día</h4><p>A las 12:00 hs: Activar City Pass Small de 1 día (13,50 EUR) para cubrir el final y regreso al aeropuerto.</p></div>
+                <div class="log-item"><h4><span class="badge">16 JUN</span> Llegada - Ruta Aeropuerto</h4><p>Metro M2 (Amarilla) directo del aeropuerto a estación <strong>Forum</strong>. (36 DKK / ~5.20 USD).</p></div>
+                <div class="log-item"><h4><span class="badge">17 JUN</span> Activar Pase de 5 Días</h4><p>A las 12:00 hs: Comprar en la app DOT el City Pass Small de 5 días (45,50 EUR / ~49 USD).</p></div>
+                <div class="log-item"><h4><span class="badge">23 JUN</span> Activar Pase de 1 Día</h4><p>A las 12:00 hs: Activar City Pass Small de 1 día (13,50 EUR / ~14.50 USD) para regreso al aeropuerto.</p></div>
             </div>
         </div>
 
@@ -100,14 +108,14 @@
                 <div class="log-item"><h4>🦌 Bosque Dyrehaven</h4><p>Norte (14 km). Tren S-tog. Alquilar E-Bike en modo Turbo para ver ciervos.</p></div>
                 <div class="log-item"><h4>🏰 Castillo Hillerød</h4><p>Norte (38 km). Tren S-tog + colectivo a la puerta.</p></div>
                 <div class="log-item"><h4>🇸🇪 Escapada a Malmö</h4><p>Este (40 km). Tren de 35 min. Obligatorio llevar pasaporte.</p></div>
-                <div class="log-item"><h4>🔥 Sankt Hans Aften (23 JUN)</h4><p><strong>Noche de San Juan:</strong> Picnic tradicional danés y fogata gigante. Ir a los <strong>Jardines de Frederiksberg</strong> (100% Gratis, a 1.8 km al Oeste) tipo 19:30 hs con comida del súper, o al parque Tivoli.</p></div>
+                <div class="log-item"><h4>🔥 Sankt Hans Aften (23 JUN)</h4><p><strong>Noche de San Juan:</strong> Picnic tradicional danés y fogata gigante. Ir a los <strong>Jardines de Frederiksberg</strong> (Gratis, a 1.8 km) tipo 19:30 hs con comida del súper, o al Tivoli.</p></div>
             </div>
         </div>
 
         <div id="cph-map" class="city-section">
             <div class="card">
                 <div class="card-title">📍 Mapa Interactivo Copenhague</div>
-                <p style="font-size: 12px; color: #aaa;">🔵 Hotel | 🟠 Súper | 🟢 Transporte | 🟤 Paseos</p>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">🔵 Hotel | 🟠 Súper | 🟢 Transporte | 🟤 Paseos</p>
                 <div id="map-cph" class="map-box"></div>
             </div>
         </div>
@@ -127,9 +135,9 @@
             </div>
             <div class="card">
                 <div class="card-title">🎫 Operativa de Llegada y Salida</div>
-                <div class="log-item"><h4><span class="badge">24 JUN</span> Bus Express 100E</h4><p>Aeropuerto a Deák Ferenc tér. (2.200 HUF). Caminar 150m al hotel.</p></div>
+                <div class="log-item"><h4><span class="badge">24 JUN</span> Bus Express 100E</h4><p>Aeropuerto a Deák Ferenc tér. (2.200 HUF / ~6.10 USD). Caminar 150m al hotel.</p></div>
                 <div class="log-item"><h4><span class="badge">26 JUN</span> Ruta de Salida a Viena</h4><p>Check-out 10hs. Metro M3 (1 parada) + M4 (5 paradas) hasta estación Kelenföld.</p></div>
-                <div class="log-item"><h4><span class="badge">26 JUN</span> Espera y Tren</h4><p>Almorzar en Shopping Etele Plaza. Tren EC 146 confirmado a Viena sale 14:55 hs.</p></div>
+                <div class="log-item"><h4><span class="badge">26 JUN</span> Espera y Tren</h4><p>Almorzar en Shopping Etele Plaza. Tren EC 146 a Viena sale 14:55 hs.</p></div>
             </div>
         </div>
 
@@ -223,39 +231,39 @@
             btn.classList.add('active');
         }
 
-        // Base de Datos GPS Exacta (Coordenadas Reales Corregidas)
         const mapData = {
             'map-cph': {
                 center: [55.6815, 12.5533], zoom: 15,
                 pins: [
-                    { pos: [55.68149, 12.55331], color: '#3b82f6', text: 'Hotel Cabinn Scandinavia' }, // Azul
-                    { pos: [55.68122, 12.55388], color: '#22c55e', text: 'Metro Forum (Línea M2)' }, // Verde
-                    { pos: [55.68160, 12.55010], color: '#f97316', text: 'Netto (Rosenørns Allé)' }, // Naranja
-                    { pos: [55.68285, 12.55355], color: '#f97316', text: 'Lidl' }, // Naranja
-                    { pos: [55.67750, 12.55520], color: '#f97316', text: 'Meny' }, // Naranja
-                    { pos: [55.67360, 12.56810], color: '#8b5cf6', text: 'Jardines Tivoli' }, // Violeta/Marrón
-                    { pos: [55.68380, 12.56950], color: '#8b5cf6', text: 'Torvehallerne' }
+                    { pos: [55.68149, 12.55331], color: '#0066cc', text: 'Hotel Cabinn Scandinavia' }, 
+                    { pos: [55.68122, 12.55388], color: '#34c759', text: 'Metro Forum (Línea M2)' }, 
+                    { pos: [55.68160, 12.55010], color: '#ff9500', text: 'Netto (Rosenørns Allé)' }, 
+                    { pos: [55.68285, 12.55355], color: '#ff9500', text: 'Lidl' }, 
+                    { pos: [55.67750, 12.55520], color: '#ff9500', text: 'Meny' }, 
+                    { pos: [55.67360, 12.56810], color: '#af52de', text: 'Jardines Tivoli' }, 
+                    { pos: [55.68380, 12.56950], color: '#af52de', text: 'Torvehallerne' },
+                    { pos: [55.67500, 12.53100], color: '#af52de', text: 'Jardines de Frederiksberg (Sankt Hans)' }
                 ]
             },
             'map-bud': {
                 center: [47.496, 19.055], zoom: 15,
                 pins: [
-                    { pos: [47.4975, 19.0558], color: '#3b82f6', text: 'Apt. Little Americas' },
-                    { pos: [47.4965, 19.0550], color: '#f97316', text: 'Prima Súper' },
-                    { pos: [47.4950, 19.0530], color: '#f97316', text: 'SPAR' },
-                    { pos: [47.4980, 19.0550], color: '#22c55e', text: 'Metro Deák Ferenc tér' },
-                    { pos: [47.4871, 19.0585], color: '#8b5cf6', text: 'Mercado Central' },
-                    { pos: [47.4989, 19.0435], color: '#8b5cf6', text: 'Puente de las Cadenas' }
+                    { pos: [47.4975, 19.0558], color: '#0066cc', text: 'Apt. Little Americas' },
+                    { pos: [47.4965, 19.0550], color: '#ff9500', text: 'Prima Súper' },
+                    { pos: [47.4950, 19.0530], color: '#ff9500', text: 'SPAR' },
+                    { pos: [47.4980, 19.0550], color: '#34c759', text: 'Metro Deák Ferenc tér' },
+                    { pos: [47.4871, 19.0585], color: '#af52de', text: 'Mercado Central' },
+                    { pos: [47.4989, 19.0435], color: '#af52de', text: 'Puente de las Cadenas' }
                 ]
             },
             'map-vie': {
                 center: [48.185, 16.376], zoom: 15,
                 pins: [
-                    { pos: [48.1831, 16.3780], color: '#3b82f6', text: 'SMARTMENTS Hauptbahnhof' },
-                    { pos: [48.1852, 16.3775], color: '#f97316', text: 'Interspar Pronto (Abre Domingos)' },
-                    { pos: [48.1810, 16.3785], color: '#f97316', text: 'Hofer Súper' },
-                    { pos: [48.1850, 16.3730], color: '#22c55e', text: 'Estación Central (Wien Hbf)' },
-                    { pos: [48.1915, 16.3805], color: '#8b5cf6', text: 'Palacio Belvedere' }
+                    { pos: [48.1831, 16.3780], color: '#0066cc', text: 'SMARTMENTS Hauptbahnhof' },
+                    { pos: [48.1852, 16.3775], color: '#ff9500', text: 'Interspar Pronto (Abre Domingos)' },
+                    { pos: [48.1810, 16.3785], color: '#ff9500', text: 'Hofer Súper' },
+                    { pos: [48.1850, 16.3730], color: '#34c759', text: 'Estación Central (Wien Hbf)' },
+                    { pos: [48.1915, 16.3805], color: '#af52de', text: 'Palacio Belvedere' }
                 ]
             }
         };
